@@ -11135,6 +11135,9 @@ function klasseZahlMerken(id, anzahl) {
 function klasseAnzeigeAktualisieren() {
     const kl = klasseAktuell();
     try{ if(typeof lernTeileAbgleichen === 'function') lernTeileAbgleichen(); }catch(e){}
+    // Verlauf und Uebungszeit gehoeren zur Klasse (Stand 554)
+    try{ if(typeof zeitLaden === 'function') zeitLaden(); }catch(e){}
+    try{ if(typeof renderHistory === 'function' && typeof history !== 'undefined' && history) renderHistory(); }catch(e){}
     try{ if(typeof updateErrorBadge === 'function') updateErrorBadge(); }catch(e){}
     try{ if(typeof cbPanelAktualisieren === 'function') cbPanelAktualisieren(); }catch(e){}
     try{ if(typeof durchsichtBadge === 'function') durchsichtBadge(); }catch(e){}
@@ -18353,6 +18356,7 @@ function benutzerZuruecksetzen(slot, ausEinstellungen){
             // ist" - darum auch Punkte (XP) und Serie weg und keine Notfall-Kopie.
             benutzerSchluessel(slot).concat(['amateurfunk_xp_' + slot, 'amateurfunk_tagesfragen_' + slot])
                 .forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+            ['e', 'ne', 'na', 'ea', 'a'].forEach(z => { try{ localStorage.removeItem('amateurfunk_xp_' + slot + '@' + z); }catch(e){} });   // Stand 550: XP je Ziel
             ['letzte', 'beste'].forEach(a => { try{ localStorage.removeItem('lsNotfall:' + a + ':' + slot); }catch(e){} });
             try{ localStorage.setItem('amateurfunk_neustart_' + slot, String(Date.now())); }catch(e){}
             try{ if(window.lsAppSichern) window.lsAppSichern(false); }catch(e){}   // App: interne Kopie leeren (Stand 392)
@@ -19324,8 +19328,14 @@ function saveHistory() {
     try{ debouncedSavePersistent(); }catch(e){}
 }
 
+// Seit Stand 554 hat jede Klasse ihren eigenen Verlauf: neue Eintraege tragen
+// die Klasse in "z" (fehlt es, ist es Klasse N). Angezeigt und gezaehlt wird
+// nur, was zur gerade gewaehlten Klasse gehoert.
+function verlaufZielJetzt() { try{ return String(klasseAktuell().id || 'n'); }catch(e){ return 'n'; } }
+function verlaufZielVon(e) { return (e && e.z) ? String(e.z) : 'n'; }
 function getCurrentHistory() {
-    return history[currentUser] || [];
+    const z = verlaufZielJetzt();
+    return (history[currentUser] || []).filter(e => verlaufZielVon(e) === z);
 }
 
 
@@ -19340,7 +19350,7 @@ function getCurrentHistory() {
 let verlaufAuswahl = false;
 
 function verlaufAuswahlStarten() {
-    if (!Array.isArray(history[currentUser]) || history[currentUser].length === 0) {
+    if (!Array.isArray(history[currentUser]) || getCurrentHistory().length === 0) {
         if (window.showAppAlert) showAppAlert('Für ' + getUserDisplayName(currentUser) + ' ist noch kein Verlauf da.');
         return;
     }
@@ -19405,7 +19415,9 @@ function verlaufAusgewaehlteLoeschen() {
     const menge = new Set(stellen);
     if (!Array.isArray(history[currentUser])) history[currentUser] = [];
     const vorher = history[currentUser].length;
-    history[currentUser] = history[currentUser].filter((_, i) => !menge.has(i));
+    const sicht = getCurrentHistory();
+    const wegEintraege = new Set(sicht.filter((_, i) => menge.has(i)));
+    history[currentUser] = history[currentUser].filter(e => !wegEintraege.has(e));
     saveHistory();                       // zeichnet neu und sichert auf dem Server
     verlaufAuswahlBeenden();
     const weg = vorher - history[currentUser].length;
@@ -19418,13 +19430,13 @@ window.verlaufAusgewaehlteLoeschen = verlaufAusgewaehlteLoeschen;
 // Ein einzelner Eintrag, mit Rueckfrage (19.10.2026, Dietmar: "Bei letzte Pruefungen
 // moechte ich auch loeschen koennen" - der Muelleimer an jeder Zeile der Karte).
 function verlaufEintragLoeschen(stelle) {
-    const h = Array.isArray(history[currentUser]) ? history[currentUser] : [];
+    const h = getCurrentHistory();
     const e = h[stelle]; if (!e) return;
     let d = ''; try { d = new Date(e.date).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (x) {}
     const was = d + ' · ' + (e.part || 'Alle Teile') + ' · ' + e.correct + ' von ' + e.total + ' richtig';
     const los = () => {
-        if (history[currentUser][stelle] !== e) return;   // inzwischen verschoben
-        history[currentUser] = history[currentUser].filter((_, i) => i !== stelle);
+        if (getCurrentHistory()[stelle] !== e) return;   // inzwischen verschoben
+        history[currentUser] = history[currentUser].filter(x => x !== e);
         saveHistory();
     };
     if (typeof window.showAppConfirm === 'function') {
@@ -19603,6 +19615,7 @@ function addHistoryEntry(part, total, correct, status, einzel) {
         correct: correct,
         status: status
     };
+    { const z = verlaufZielJetzt(); if (z !== 'n') eintrag.z = z; }
     if (einzel === undefined) {
         try{ einzel = verlaufEinzelheiten(verlaufRundeFragen(), verlaufRundeStand(), total, correct); }catch(e){ einzel = null; }
     }
@@ -20364,7 +20377,7 @@ function clearHistory() {
 window.clearHistory = clearHistory;
 function openHistoryClearModal(){
     const modal = document.getElementById('genericConfirmModal');
-    const count = (history[currentUser]||[]).length;
+    const count = getCurrentHistory().length;
     document.getElementById('genericConfirmIcon').innerHTML = '<i class="fas fa-history" style="color:#e2932f;"></i>';
     document.getElementById('genericConfirmTitle').innerHTML = '<span id="genericConfirmIcon"><i class="fas fa-history" style="color:#e2932f;"></i></span> Verlauf löschen?';
     document.getElementById('genericConfirmMessage').innerHTML = `Wirklich den Verlauf für <b>${getUserDisplayName(currentUser)}</b> löschen?`;
@@ -20373,7 +20386,8 @@ function openHistoryClearModal(){
     btn.innerHTML = '<i class="fas fa-trash-alt"></i> Löschen';
     btn.style.background = 'var(--bad)';
     btn.onclick = function(){
-        history[currentUser] = [];
+        const z = verlaufZielJetzt();
+        history[currentUser] = (history[currentUser] || []).filter(e => verlaufZielVon(e) !== z);
         saveHistory();
         closeGenericConfirmModal();
         // Nach dem Loeschen sieht das Feld wieder aus wie vorher.
@@ -20432,12 +20446,15 @@ function diagLaden(){
 function diagSichern(){
     try{ localStorage.setItem(DIAG_PREFIX + currentUser, JSON.stringify(diagnoseDaten)); }catch(e){}
 }
+// Je Klasse eigene Uebungszeit (ab Stand 554): Klasse N wie bisher, die
+// anderen mit "@e", "@ne" ... am Schluessel - wie bei den XP.
+function zeitSchluessel(u){ let z = 'n'; try{ z = String(klasseAktuell().id || 'n'); }catch(e){} return ZEIT_PREFIX + u + (z === 'n' ? '' : '@' + z); }
 function zeitLaden(){
-    try{ uebungsTage = JSON.parse(localStorage.getItem(ZEIT_PREFIX + currentUser) || '{}') || {}; }
+    try{ uebungsTage = JSON.parse(localStorage.getItem(zeitSchluessel(currentUser)) || '{}') || {}; }
     catch(e){ uebungsTage = {}; }
 }
 function zeitSichern(){
-    try{ localStorage.setItem(ZEIT_PREFIX + currentUser, JSON.stringify(uebungsTage)); }catch(e){}
+    try{ localStorage.setItem(zeitSchluessel(currentUser), JSON.stringify(uebungsTage)); }catch(e){}
 }
 // Beim Benutzerwechsel beides neu holen - sonst zaehlt Platz 2 die
 // Stunden von Platz 1 weiter.
@@ -23810,7 +23827,7 @@ function reifeSimErgebnisse(teil){
     try{
         const name = (typeof REALISTIC_PART_META !== 'undefined' && REALISTIC_PART_META[teil]) ? REALISTIC_PART_META[teil].name : null;
         if(!name || typeof history === 'undefined' || !history || typeof currentUser === 'undefined') return null;
-        const h = Array.isArray(history[currentUser]) ? history[currentUser] : [];
+        const h = getCurrentHistory();
         const es = h.filter(e => e && (e.part === 'Realistisch ' + name || e.part === 'Gruppenprüfung ' + name)
                                   && (e.total || 0) >= 20 && typeof e.correct === 'number').slice(-reifeStufe());
         if(es.length < 2) return null;
@@ -25466,6 +25483,7 @@ async function loadQuestions() {
         // es, passiert hier schlicht nichts.
         { const fc = document.getElementById('footerCount'); if (fc) fc.textContent = questionBank.length; }
         try { klasseAnzeigeAktualisieren(); } catch(e) { console.debug('Klassenanzeige:', e.message); }
+        try { filterTechnikTeileAktualisieren(); } catch(e) {}
         console.log(`✅ ${questionBank.length} Fragen geladen (${kl.name}, ${kl.datei}).`);
         // DEBUG: Zeige Verteilung der korrekten Antworten in der Roh-Datei
         try {
@@ -25899,7 +25917,7 @@ window.lektionAusFeldLernen = lektionAusFeldLernen;
 // Bewusst ein eigener Weg statt über das Auswahlfeld oben: Eine Lektion mischt
 // alle drei Prüfungsteile und hat je nach Lektion 5 bis 99 Fragen. "19 von 25
 // zum Bestehen" ergäbe dort keinen Sinn - es ist immer eine Übungsrunde.
-function lektionRundeStarten(name) {
+function lektionRundeStarten(name, alle) {
     try {
         if (typeof examSimulatorMode !== 'undefined' && examSimulatorMode) {
             try { stopExamTimer(); } catch (e) {}
@@ -25908,7 +25926,8 @@ function lektionRundeStarten(name) {
             if (t) t.style.display = 'none';
         }
         let pool = lektionFragen(name);
-        if (nurGelernte) pool = pool.filter(q => isMastered(q.id));
+        if (alle) { /* Stand 549: fertiges Kapitel nochmal ueben - alle Fragen */ }
+        else if (nurGelernte) pool = pool.filter(q => isMastered(q.id));
         else pool = ohneGelernte(pool);
         if (!pool.length) {
             if (window.showAppAlert) showAppAlert('In dieser Lektion ist gerade nichts offen.');
@@ -26951,7 +26970,7 @@ let updateTestGesehen = '';   // welcher Probelauf schon gezeigt wurde
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pcStart); else setTimeout(pcStart, 0);
 })();
 
-const TRAINER_STAND = { nr: 548, datum: '20.11.2026' };
+const TRAINER_STAND = { nr: 567, datum: '25.11.2026' };
 // Angezeigt wird der Stand als 2.0NN (Dietmar: "Version 36 klingt nicht gut. Besser waere 2.036") - in der App als
 // "Version 2.037", am PC neben der Versionsnummer als "Stand 2.037".
 function standText(n){ return '2.' + String(n).padStart(3, '0'); }
@@ -31898,10 +31917,10 @@ function lektionVideoStarten(name) {
 window.lektionVideoStarten = lektionVideoStarten;
 
 // Aus der Übersicht heraus: Feld nachziehen, dann dieselbe Runde starten.
-function lektionFragenLernen(name) {
+function lektionFragenLernen(name, alle) {
     const sel = document.getElementById('lektionSelect');
     if (sel) { sel.value = name; lektionAusFeldGewaehlt(); }
-    lektionRundeStarten(name);
+    lektionRundeStarten(name, alle);
 }
 window.lektionFragenLernen = lektionFragenLernen;
 
@@ -33939,9 +33958,36 @@ function unterrichtVerteilungZeigen(){
     document.head.appendChild(st);
 })();
 
+// Stand 550 (Hinweis eines Nutzers: "bei N + E nur den Technikteil E zum Ueben auswaehlen"): Technik gibt es je nach Klasse
+// als N, E und A (Fragenkennung beginnt mit N, E oder A). Auswahlwerte technik_n / technik_e / technik_a.
+function technikTeilBuchstabe(part){ const m = /^technik_([nea])$/.exec(String(part || '')); return m ? m[1].toUpperCase() : ''; }
+function filterTechnikTeileAktualisieren(){
+    try{
+        const sel = document.getElementById('filterPart'); if(!sel) return;
+        const hat = { N: false, E: false, A: false };
+        (window.questionBank || []).forEach(q => { if(q && q.part === 'technik' && typeof q.id === 'string'){ const c = q.id.charAt(0); if(hat[c] !== undefined) hat[c] = true; } });
+        const vorhanden = ['N','E','A'].filter(c => hat[c]);
+        const alt = sel.value;
+        Array.from(sel.querySelectorAll('option[data-technik-teil]')).forEach(o => o.remove());
+        const tOpt = sel.querySelector('option[value="technik"]');
+        if(vorhanden.length > 1 && tOpt){
+            tOpt.textContent = 'Technik (alle Teile)';
+            let after = tOpt;
+            vorhanden.forEach(c => {
+                const o = document.createElement('option');
+                o.value = 'technik_' + c.toLowerCase(); o.textContent = 'Technik ' + c; o.setAttribute('data-technik-teil', '1');
+                after.after(o); after = o;
+            });
+        } else if(tOpt){ tOpt.textContent = 'Technik'; }
+        if(Array.from(sel.options).some(o => o.value === alt)) sel.value = alt; else if(alt && alt !== sel.value){ sel.value = 'all'; }
+    }catch(e){ console.debug('Technik-Teile:', e.message); }
+}
+window.filterTechnikTeileAktualisieren = filterTechnikTeileAktualisieren;
 function getFilteredQuestions(part) {
     // Basis-Filter nach Teil
-    let base = questionBank.filter(q => part === 'all' || q.part === part);
+    const tb = technikTeilBuchstabe(part);
+    let base = tb ? questionBank.filter(q => q.part === 'technik' && String(q.id).charAt(0) === tb)
+                  : questionBank.filter(q => part === 'all' || q.part === part);
     // Zusätzlich nach aktiven Lern-Teilen filtern (nur im Lernmodus, nicht in Prüfung wenn part spezifisch)
     if (typeof activeLearnParts !== 'undefined' && typeof getActiveLearnParts === 'function') {
         const active = getActiveLearnParts();
@@ -39479,6 +39525,9 @@ function getSvgHtml(qId, schonGezeigt) {
     // dort ohne Zeichnung - und weil das nur Firefox betrifft, faellt es beim
     // Testen im eigenen Browser nie auf.
     let namen = [qId + '_q.svg', qId + '.svg', qId + '_q.png'];
+    // Stand 567: Gibt es eine PNG-Fassung, kommt sie ZUERST. Bei einigen Browsern/Geraeten laedt die SVG dieser elf Display-Fragen
+    // ohne Fehler und bleibt trotzdem leer (weisses Feld, z.B. NE209) - dann greift der Ausweich-Versuch nie.
+    try{ if(existingImagesSet && existingImagesSet.has(qId + '_q.png')) namen = [qId + '_q.png', qId + '_q.svg', qId + '.svg']; }catch(e){}
     if (schonGezeigt && schonGezeigt.length) {
         namen = namen.filter(n => schonGezeigt.indexOf(n) === -1);
     }
@@ -40129,7 +40178,7 @@ function selectQuestions(withErrors = false) {
     if (!withErrors && count === 25 && part !== 'all') {
         examMode = true;
         showSidebar = true;
-        currentPart = { vorschriften: 'Vorschriften', betrieb: 'Betrieb', technik: 'Technik' }[part] || part;
+        currentPart = { vorschriften: 'Vorschriften', betrieb: 'Betrieb', technik: 'Technik', technik_n: 'Technik N', technik_e: 'Technik E', technik_a: 'Technik A' }[part] || part;
         const pool = shuffleArray(ohneGelernte(getFilteredQuestions(part), 25));
         const selected = pool.slice(0, 25);
         if (selected.length < 25) examMode = false;
@@ -44395,7 +44444,7 @@ function rundenName(){
     }catch(e){}
     const lekName = (typeof gewaehlteLektion === 'function') ? gewaehlteLektion() : null;
     const teilName = lekName ? lekName.split('–')[0].trim()
-        : (filterPart.value === 'all' ? 'Alle Teile' : ({ vorschriften: 'Vorschriften', betrieb: 'Betrieb', technik: 'Technik' }[filterPart.value] || filterPart.value));
+        : (filterPart.value === 'all' ? 'Alle Teile' : ({ vorschriften: 'Vorschriften', betrieb: 'Betrieb', technik: 'Technik', technik_n: 'Technik N', technik_e: 'Technik E', technik_a: 'Technik A' }[filterPart.value] || filterPart.value));
     return nurGelernte ? (teilName + ' (Gelerntes geprüft)')
                        : (lekName ? teilName : (filterPart.value === 'all' ? 'Alle Teile (Übung)' : teilName));
 }
@@ -45113,7 +45162,7 @@ function verlaufBeiAbbruch() {
         const teil = lek ? lek.split('–')[0].trim()
             : (filterPart.value === 'all'
                 ? 'Alle Teile'
-                : ({ vorschriften: 'Vorschriften', betrieb: 'Betrieb', technik: 'Technik' }[filterPart.value] || filterPart.value));
+                : ({ vorschriften: 'Vorschriften', betrieb: 'Betrieb', technik: 'Technik', technik_n: 'Technik N', technik_e: 'Technik E', technik_a: 'Technik A' }[filterPart.value] || filterPart.value));
         const fest = (rundeNameFest && rundeNameFest.fragen === currentQuestions) ? rundeNameFest.name : '';
         addHistoryEntry(fest ? fest + ' (Teilrunde)'
                              : teil + (nurGelernte ? ' (Gelerntes, Teilrunde)' : ' (Teilrunde)'), gesamt, richtig, status);
@@ -47458,7 +47507,8 @@ function printExam() {
 
         function getSvgHtmlForPrint(qId) {
             if (!qId) return '';
-            const q1 = baseUrl + 'svgs/' + qId + '_q.svg';
+            let q1 = baseUrl + 'svgs/' + qId + '_q.svg';
+            try{ if(existingImagesSet.has(qId + '_q.png')) q1 = baseUrl + 'svgs/' + qId + '_q.png'; }catch(e){}   // Stand 567
             const q2 = baseUrl + 'svgs/' + qId + '.svg';
             return `<img src="${q1}" alt="Bild zu ${qId}" style="max-width:100%; max-height:260px; display:block; margin:6px auto; border:1px solid #aaa; background:white; padding:4px;" onerror="if(!this.dataset.tried){this.dataset.tried='1'; this.src='${q2}';}else{this.style.display='none';}">`;
         }
@@ -53916,7 +53966,8 @@ function merkblattDrucken(anzahl, teil){
         // einmal als Frage und einmal als Antwort.
         function bildFuer(qId, nurQ){
             if (!qId) return '';
-            const a = baseUrl + 'svgs/' + qId + '_q.svg';
+            let a = baseUrl + 'svgs/' + qId + '_q.svg';
+            try{ if(existingImagesSet.has(qId + '_q.png')) a = baseUrl + 'svgs/' + qId + '_q.png'; }catch(e){}   // Stand 567
             const b = baseUrl + 'svgs/' + qId + '.svg';
             const beiFehler = nurQ
                 ? 'this.style.display=\'none\';'
@@ -60767,26 +60818,30 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
     //  niemand, der seit Wochen uebt, heute bei null.
     const TAG_PREFIX = 'amateurfunk_tagesfragen_', XP_PREFIX = 'amateurfunk_xp_';
     const benutzer = () => { try{ return String(currentUser); }catch(e){ return '1'; } };
+    // Stand 550 (Nutzerhinweis): Punkte (XP) je Pruefungsziel getrennt. Klasse N behaelt den bisherigen Schluessel,
+    // jedes andere Ziel (E, N->E, N->A, E->A) hat sein eigenes Konto: amateurfunk_xp_<platz>@<ziel>.
+    const xpZiel = () => { try{ return String(klasseAktuell().id || 'n'); }catch(e){ return 'n'; } };
+    const xpSchluessel = () => XP_PREFIX + benutzer() + (xpZiel() === 'n' ? '' : '@' + xpZiel());
     const tagK = d => { try{ return tagSchluessel(d); }catch(e){ const x = d ? new Date(d) : new Date(); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); } };
     function tagDaten(){ try{ return JSON.parse(localStorage.getItem(TAG_PREFIX + benutzer()) || '{}') || {}; }catch(e){ return {}; } }
     function tagesziel(){ const z = parseInt(lies('app_tagesziel', '10'), 10); return [5, 10, 20, 25, 50, 75].includes(z) ? z : 10; }
     window.appTageszielSetzen = z => { schreib('app_tagesziel', String(z)); tu(einstNachziehen); tu(nachziehen); };
     function heuteAnzahl(){ return tagDaten()[tagK()] || 0; }
     function xpStand(){
-        let x = parseInt(lies(XP_PREFIX + benutzer(), ''), 10);
+        let x = parseInt(lies(xpSchluessel(), ''), 10);
         if(isNaN(x)){
             // Einmaliger Anfang aus dem, was schon gemessen wurde
             // (diagnoseDaten: je Frage die Zahl der Antworten, die letzten
             // Fehlgriffe). Grob, aber fair: nicht bei null anfangen.
             x = 0;
-            tu(() => {
+            if(xpZiel() === 'n') tu(() => {
                 for(const k in (diagnoseDaten || {})){
                     const e = diagnoseDaten[k] || {};
                     const n = e.n || 0, f = Math.min(n, (e.f || []).length);
                     x += (n - f) * 10 + f * 2;
                 }
             });
-            schreib(XP_PREFIX + benutzer(), String(x));
+            schreib(xpSchluessel(), String(x));
         }
         return x;
     }
@@ -60797,7 +60852,7 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
         const tage = Object.keys(d).sort();
         while(tage.length > 400) delete d[tage.shift()];
         schreib(TAG_PREFIX + benutzer(), JSON.stringify(d));
-        schreib(XP_PREFIX + benutzer(), String(xpStand() + (richtig ? 10 : 2)));
+        schreib(xpSchluessel(), String(xpStand() + (richtig ? 10 : 2)));
     }
     function tagZaehlt(t, d){
         if((d[t] || 0) > 0) return true;
@@ -60828,10 +60883,11 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
     // Wer seinen Lernstand von einem anderen Geraet geholt hat, stand sonst beim Neuling.
     tu(() => setTimeout(() => {
         try{
+            if(xpZiel() !== 'n') return;   // Stand 550: die Selbstheilung gilt nur fuer Klasse N
             const x = xpStand();
             let g = 0;
             for(const k in (diagnoseDaten || {})){ const e = diagnoseDaten[k] || {}; const n = e.n || 0, f = Math.min(n, (e.f || []).length); g += (n - f) * 10 + f * 2; }
-            if(g > x){ schreib(XP_PREFIX + benutzer(), String(g)); tu(nachziehen); }
+            if(g > x){ schreib(xpSchluessel(), String(g)); tu(nachziehen); }
         }catch(e){}
     }, 3000));
 
@@ -61275,7 +61331,7 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
     }));
 
     // ---------------- Blatt "Neue Runde" ----------------
-    const TEILE = [['all', 'Alle'], ['vorschriften', 'Vorschriften'], ['betrieb', 'Betrieb'], ['technik', 'Technik']];
+    const TEILE = [['all', 'Alle'], ['vorschriften', 'Vorschriften'], ['betrieb', 'Betrieb'], ['technik', 'Technik'], ['technik_n', 'Technik N'], ['technik_e', 'Technik E'], ['technik_a', 'Technik A']];   // Stand 553: Technik N/E/A einzeln, wenn die Klasse mehrere hat
     const ANZAHL = [['10', '10'], ['20', '20'], ['25', '25'], ['50', '50'], ['75', '75'], ['all', 'Alle']];
     const blatt = D.createElement('div');
     blatt.id = 'appRundeBlatt';
@@ -61320,9 +61376,17 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
     // Gibt es nur einen Teil, heisst es ebenfalls "Alle": Am PC macht
     // "25 Fragen" plus ein einzelner Teil aus der Runde einen
     // Pruefungsbogen; in der App ist dafuer die Generalprobe da.
+    // Stand 553: Welche Technikteile (N, E, A) hat die Klasse? Nur wenn es mehr als einen gibt, erscheinen sie einzeln.
+    function technikTeileDa(){
+        let bank = null; tu(() => { bank = questionBank; });
+        const hat = { N: false, E: false, A: false };
+        (Array.isArray(bank) ? bank : []).forEach(q => { if(q && q.part === 'technik' && typeof q.id === 'string' && hat[q.id.charAt(0)] !== undefined) hat[q.id.charAt(0)] = true; });
+        const l = ['N', 'E', 'A'].filter(c => hat[c]);
+        return l.length > 1 ? l : [];
+    }
     function teilPruefen(){
         const da = teileImKatalog();
-        if(da.length === 1 || (wahl.teil !== 'all' && !da.includes(wahl.teil))) wahl.teil = 'all';
+        if(da.length === 1 || (wahl.teil !== 'all' && !da.includes(wahl.teil) && !(/^technik_[nea]$/.test(wahl.teil) && technikTeileDa().includes(wahl.teil.slice(-1).toUpperCase())))) wahl.teil = 'all';
     }
     function teilName(){
         const da = teileImKatalog();
@@ -61349,8 +61413,10 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
     function blattZeichnen(){
         const da = teileImKatalog(), einer = da.length === 1;
         teilPruefen();
+        try{ $('arTeile').style.flexWrap = 'wrap'; $('arTeile').style.height = 'auto'; }catch(e){}
         blatt.querySelectorAll('#arTeile button').forEach(b => {
-            const w = b.dataset.w, zeigen = w === 'all' ? !einer : da.includes(w);
+            const w = b.dataset.w, tt = technikTeileDa();
+            const zeigen = /^technik_[nea]$/.test(w) ? tt.includes(w.slice(-1).toUpperCase()) : (w === 'all' ? !einer : da.includes(w));
             b.style.display = zeigen ? '' : 'none';
             // Nur ein Teil: der eine Knopf steht gewaehlt da, egal ob die
             // Wahl "Alle" oder der Teil selbst ist - es sind dieselben Fragen
@@ -61902,7 +61968,7 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
         'In der Prüfung darfst du die <b>Formelsammlung</b> und einen einfachen Taschenrechner benutzen. Das ist kein Schummeln – das ist erlaubt!',
         'Eine <b>QSL-Karte</b> ist eine Postkarte, die Funkamateure nach einer Verbindung tauschen – als Beweis, dass es geklappt hat.',
         'Mach ab und zu die <b>Prüfungssimulation</b>. Dann kennst du den Ablauf und bist am Prüfungstag viel ruhiger.',
-        '<b>QTH</b> heißt Standort. „Mein QTH ist Ebelsbach in JN59IX, B37“ bedeutet: Ich funke aus Ebelsbach in Unterfranken. Ich wünsche euch viel Spaß beim Lernen und viel Erfolg bei der Prüfung!',
+        '<b>QTH</b> ist dein Standort. „Hier ist DN9REH, mein QTH ist Ebelsbach in JN59IX, B37“ heißt: Ich bin das Rufzeichen DN9REH und funke aus Ebelsbach in Unterfranken. Mit „QTH?“ fragt man: „Wo ist dein Standort?“ Ich wünsche euch viel Spaß beim Lernen und viel Erfolg bei der Prüfung!',   // Stand 562: wieder der volle Tipp, gesprochen mit Dietmars Aufnahme (siehe tippSprechText)
         // P114 (10.10.2026): Dietmar - YL/XYL und das lange Neujahr der Funker
         '<b>YL</b> heißt <b>Young Lady</b> – junge Dame. <b>XYL</b> heißt: schon viele Jahre verheiratet – die Ehefrau. Tipp mich an, ich erklär’s dir!',
         'Ein ungeschriebenes Gesetz: Funkamateure wünschen sich <b>bis Ende März ein gutes neues Jahr</b>. Man hört sich ja nicht ständig.',
@@ -61982,6 +62048,17 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
         const roh = nurText(html).replace(/\bhier:\s*https?:\/\/\S+/g, 'auf unserer Internetseite').replace(/https?:\/\/\S+/g, 'auf unserer Internetseite').replace(/\s+([,.!?])/g, '$1');
         if(/[·−]{2,}/.test(roh)) return 'Ich übe Morsen. ^ Das heißt: lachen!';        // der Morse-Witz mit Punkten und Strichen
         return buchstabiert(kurzGesagt(roh, max || 110));
+    }
+    // Stand 560: Gibt es den Tipp als eigene Aufnahme (ohne "Hier ist ein Tipp fuer dich."), nimmt Maja die; sonst die Fassung mit dem Anfang.
+    function tippSprechText(tipp){
+        // Der QTH-Tipp mit Rufzeichen: Dietmars Aufnahme (derselbe Satz wie unter "Erklaer mir was")
+        try{ if(tipp.indexOf('JN59IX') >= 0){ const e = ERKLAERT.find(x => x.id === 'qth'); if(e && e.sprich && window.imMajaPaket && imMajaPaket(e.sprich)) return 'Hier ist ein Tipp für dich. | ' + e.sprich; } }catch(x){}
+        const roh = redeText(tipp, 220);
+        let ohne = roh;
+        try{ if(window.alsMaja) ohne = alsMaja(roh); }catch(e){}
+        ohne = ohne.replace(/\bXYL\b/g, 'X Y L').replace(/\bYL\b/g, 'Y L');
+        try{ if(window.imMajaPaket && imMajaPaket(ohne)) return 'Hier ist ein Tipp für dich. | ' + ohne; }catch(e){}   // Stand 566: Dietmars Aufnahme des Anfangs, dann seine Aufnahme des Tipps
+        return 'Hier ist ein Tipp für dich. ' + roh;
     }
     // Lob fuer richtige am Stueck: je nach Stufe mehr Anlaesse
     function lobStufen(){ const h = helferRegler(); return h === 'viel' ? [3, 5, 7, 10, 15, 20] : h === 'wenig' ? [5, 10] : [5, 10, 15]; }
@@ -62870,7 +62947,7 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
         tu(() => window.astroPose && astroPose('zeigt'));
         const tipp = naechsterTipp();
         auftritt('<b>Tipp:</b> ' + tipp, [['Noch ein Tipp', 'tipp'], ['Erklär mir was', 'abc'], ['Rundgang', 'tour']], '', 'tipp');
-        if(mehrSprechen()) funkiSagt(redeText(tipp, 160), true);
+        if(mehrSprechen()) funkiSagt(tippSprechText(tipp), true);   // Stand 559/560: so liegen alle Tipps als Maja-Aufnahme vor
     }
     function fragenText(n){ return n + (n === 1 ? ' Frage' : ' Fragen'); }
     const zufall = a => a[Math.floor(Math.random() * a.length)];
@@ -62939,7 +63016,8 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
         auftritt(t, knoepfe, 'tanzweg', 'tipp');
         // Bei Viel und Normal sagt er auch das Tagesziel und den Tipp
         const mehr = !mehrSprechen() ? '' : ' | ' + (rest ? (rest === 1 ? 'Heute fehlt noch eine Frage bis zum Tagesziel.' : 'Heute fehlen noch ' + fragenText(rest) + ' bis zum Tagesziel.') : 'Das Tagesziel ist schon geschafft. Stark!')
-            + ' | ' + (wort ? 'Das Wort des Tages: ' + redeText(wort.kurz, 100) : redeText(tipp, 220));
+            + ' | ' + (wort ? redeText(wort.frage, 140) :   // Stand 559: die Frage zum Wort liegt als Maja-Aufnahme vor, "Das Wort des Tages: ..." nicht
+             tippSprechText(tipp));
         funkiSagt(gesagt + mehr, false);
     }
     function zielFeiern(){
@@ -62950,13 +63028,14 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
             [['Noch eine Runde', 'runde'], ['Tschüss', 'heim']], 'tanzweg', 'tipp');
         funkiSagt('Juhu! {melodie} Tagesziel geschafft. ' + nameTon() + 'Du bist gut.', true);
     }
-    const HALLO = ['Du hast gerufen?', 'Funki meldet sich zum Dienst!', 'Huhu!', 'Hab ich da meinen Namen gehört?', 'Na, du?'];
+    // Stand 558: nur Saetze, die Maja als Aufnahme hat - "Huhu!" und "Na, du?" sprach eine fremde Stimme kurz davor.
+    const HALLO = ['Du hast gerufen?', 'Funki meldet sich zum Dienst!', 'Hab ich da meinen Namen gehört?'];
     function rufenJetzt(){
         const hallo = zufall(HALLO);
         const tipp = naechsterTipp();
         auftritt(hallo + ' Hier ist ein Tipp für dich:<span class="rb-tipp">' + tipp + '</span>',
             [['Noch ein Tipp', 'tipp'], ['Erklär mir was', 'abc'], ['Rundgang', 'tour']], '', 'tipp');
-        funkiSagt('| ' + nurText(hallo) + (mehrSprechen() ? ' | Hier ist ein Tipp für dich. ' + redeText(tipp, 220) : ''), true);
+        funkiSagt('| ' + nurText(hallo) + (mehrSprechen() ? ' | ' + tippSprechText(tipp) : ''), true);
     }
     function rufen(){
         if(robo.da || !roboDarf()) return;
@@ -63627,8 +63706,8 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
           sprich: 'Q R N heißt: Ich werde durch atmosphärische Störungen gestört. | Zum Beispiel durch Gewitter. Das knistert und kracht im Lautsprecher! Merkhilfe: N wie Natur.' },
         { id: 'qth', name: 'QTH', frage: 'Weißt du, was mein <b>QTH</b> ist? Tipp mich an!',
           kurz: '<b>QTH</b> ist dein Standort.',
-          html: '<b>Hallo, ich bin Funki!</b><br><br><b>QTH</b> ist dein <b>Standort</b>. „Mein QTH ist Ebelsbach in JN59IX, B37“ heißt: Ich funke aus Ebelsbach in Unterfranken. Mit „QTH?“ fragt man: „Wo ist dein Standort?“ Ich wünsche euch viel Spaß beim Lernen und viel Erfolg bei der Prüfung!',
-          sprich: 'Hallo, ich bin Funki! | Q T H ist dein Standort. | Mein Q T H ist Ebelsbach in J N fünf neun I X, Bravo 37. Das heißt: Ich funke aus Ebelsbach in Unterfranken. | Mit Q T H, Fragezeichen, fragt man: Wo ist dein Standort? | Ich wünsche euch viel Spaß beim Lernen und viel Erfolg bei der Prüfung!' },
+          html: '<b>Hallo, ich bin Funki!</b><br><br><b>QTH</b> ist dein <b>Standort</b>. „Hier ist DN9REH, mein QTH ist Ebelsbach in JN59IX, B37“ heißt: Ich bin das Rufzeichen DN9REH und funke aus Ebelsbach in Unterfranken. Mit „QTH?“ fragt man: „Wo ist dein Standort?“ Ich wünsche euch viel Spaß beim Lernen und viel Erfolg bei der Prüfung!',
+          sprich: 'Q T H ist dein Standort. „Hier ist DN9REH, mein Q T H ist Ebelsbach in J N fünf neun I X, Bravo 37“ heißt: Ich bin das Rufzeichen DN9REH und funke aus Ebelsbach in Unterfranken. Mit „QTH?“ fragt man: „Wo ist dein Standort?“ Ich wünsche euch viel Spaß beim Lernen und viel Erfolg bei der Prüfung!' },
         { id: 'qsl', name: 'QSL', frage: 'Was ist eine <b>QSL</b>-Karte? Tipp mich an!',
           kurz: '<b>QSL</b> heißt: „Empfang bestätigt.“ Dazu gibt es Karten – wie Postkarten.',
           html: '<b>QSL</b> heißt: „Ich <b>bestätige</b> den Empfang.“ Funkamateure schicken sich nach einer Verbindung eine <b>QSL-Karte</b> – wie eine Postkarte, auf der steht: „Das war ein Funkkontakt mit mir!“ Dein <b>QSL-Album</b> in der App sammelt deine Karten.',
@@ -63836,7 +63915,7 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
         { f: 'Was bedeutet <b>QRN</b>?', r: 'Ich werde durch Gewitter & Co. gestört', x: ['Ich werde von anderen Funkern gestört', 'Mein Hund bellt'],
           w: '<b>QRN</b> ist Störung aus der Natur, zum Beispiel Gewitter. <b>N</b> wie Natur.' },
         { f: 'Was ist dein <b>QTH</b>?', r: 'Dein Standort', x: ['Deine Sendeleistung', 'Deine Lieblingsfarbe'],
-          w: '<b>QTH</b> ist der Standort. „Mein QTH ist Ebelsbach in JN59IX, B37“ heißt: Ich funke aus Ebelsbach in Unterfranken.' },
+          w: '<b>QTH</b> ist der Standort. „Hier ist DN9REH, mein QTH ist Ebelsbach in JN59IX, B37“ heißt: Ich bin DN9REH und funke aus Ebelsbach in Unterfranken.' },
         { f: 'Welches Rufzeichen nutzt du beim <b>Ausbildungsfunkbetrieb</b>?', r: 'Das Rufzeichen des Ausbilders mit /T bzw. /Trainee', x: ['Ein selbst ausgedachtes Rufzeichen', 'Gar keins – Trainees funken ohne'],
           w: 'Dein <b>Ausbilder</b> hat <b>Klasse A oder E</b>. Unter seiner Aufsicht nutzt du sein Rufzeichen mit <b>/T</b> bzw. <b>/Trainee</b>, z. B. DL1PZ/Trainee.' },
         { f: 'Was heißt <b>CQ</b>?', r: 'Allgemeiner Anruf: Wer hört mich?', x: ['Ich beende die Verbindung', 'Bitte langsamer sprechen'],
@@ -64987,8 +65066,21 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
     async function funkiSagt(text, selbst, stimme){
         if(!stimme && typeof maskottchenArt === 'function' && maskottchenArt() === 'astro') stimme = ASTRO_SPRECH;
         const imPaketGanz = (typeof text === 'string' && imMajaPaket(text));   // fertig aufgenommener Satz (Maja-Paket): nicht mehr umformen
-        try{ if(window.alsMaja && !imPaketGanz) text = alsMaja(text); }catch(e){}
-        try{ if(!imPaketGanz) text = rufzeichenSprechen(text); }catch(e){}
+        // Stand 565: je Teil (getrennt durch | ^ ~), damit ein fertig aufgenommener Teil unveraendert bleibt - sonst wurde aus DN9REH
+        // mitten im Text "Delta November ..." und die Aufnahme (Dietmars QTH-Tipp nach "Maja meldet sich zum Dienst!") passte nicht mehr.
+        try{
+            if(!imPaketGanz && typeof text === 'string'){
+                text = text.split(/(\{[a-z]+\}|[|^~])/).map(sg => {
+                    if(/^(\{[a-z]+\}|[|^~])$/.test(sg)) return sg;
+                    if(imMajaPaket(sg.trim())) return sg;
+                    let x = sg;
+                    try{ if(window.alsMaja) x = alsMaja(x); }catch(e){}
+                    if(imMajaPaket(x.trim())) return x;
+                    try{ x = rufzeichenSprechen(x); }catch(e){}
+                    return x;
+                }).join('');
+            }
+        }catch(e){}
         // CQ spricht Maja englisch (Dietmar 25.10.2026: "CQ muss Seek You gesprochen werden")
         try{ if(typeof maskottchenArt === 'function' && maskottchenArt() === 'astro' && typeof text === 'string') text = text.replace(/\bC ?Q-Ruf\b/g, 'Seek-You-Ruf').replace(/\bC ?Q\b/g, 'Seek You'); }catch(e){}
         // AB UND ZU ENGLISCH (25.10.2026). Dietmar: "Hinten oder vorne dran, gerne was in Englisch."
@@ -66099,6 +66191,29 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
         return '<div id="awPfadVoll" class="aw-pfad-voll"><div class="apf-strip" aria-hidden="true">' + streifen + '</div>'
             + '<ol class="apf-weg apf-alle">' + pfadZeilen(lek, karten, jetzt, 0, lek.length) + '</ol></div>';
     }
+    // Stand 549: Tipp auf ein fertiges Kapitel - Kapitel nochmal ueben oder die QSL-Karte ansehen (vorher kam nur die Karte)
+    function pfadFertigWahl(name){
+        const alt = document.getElementById('pfadFertigWahl'); if(alt) alt.remove();
+        const w = document.createElement('div');
+        w.id = 'pfadFertigWahl';
+        w.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+        const kn = 'display:block;width:100%;margin:8px 0 0;padding:13px 14px;border-radius:10px;border:1px solid rgba(128,128,128,.5);font-size:1rem;font-weight:600;cursor:pointer;background:#1d4ed8;color:#fff;';
+        w.innerHTML = '<div role="dialog" aria-modal="true" style="max-width:360px;width:100%;background:#fff;color:#111;border-radius:14px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.4);font-family:inherit;">'
+            + '<div style="font-weight:700;font-size:1.05rem;margin-bottom:4px;">' + esc(pfadKurz(name)) + '</div>'
+            + '<div style="font-size:.9rem;opacity:.75;">Dieses Kapitel hast du schon geschafft. Was möchtest du tun?</div>'
+            + '<button type="button" data-w="ueben" style="' + kn + '">Kapitel nochmal üben</button>'
+            + '<button type="button" data-w="karte" style="' + kn + 'background:#e5e7eb;color:#111;">QSL-Karte ansehen</button>'
+            + '<button type="button" data-w="zu" style="' + kn + 'background:transparent;color:#444;border-color:transparent;">Abbrechen</button></div>';
+        w.addEventListener('click', ev => {
+            const b = ev.target.closest('button[data-w]');
+            if(!b && ev.target !== w) return;
+            const was = b ? b.dataset.w : 'zu';
+            w.remove();
+            if(was === 'ueben') tu(() => { if(window.lektionFragenLernen) lektionFragenLernen(name, true); });
+            else if(was === 'karte') tu(() => { if(window.qslAlbumOeffnen) qslAlbumOeffnen(); });
+        });
+        document.body.appendChild(w);
+    }
     function pcBreitVerspielt(){ const hc = H.classList; return hc.contains('pc-app') && !hc.contains('pc-handy') && hc.contains('stil-verspielt') && innerWidth >= 1100; }
     function pfadNachziehen(){
         const el = $('awPfad'), ue = $('awUeberPfad');
@@ -66208,7 +66323,7 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
             (typeof realisticTeile === 'function' ? realisticTeile() : []).forEach(t => { const w = reifeTeil(t); if(w) rt[String(t).split('_')[0]] = w; });
             let h = 0; const md = (typeof masteryData !== 'undefined' && masteryData) ? masteryData : {};
             for(const k in md){ const m = md[k]; if(m) h += (m.totalCorrect || 0) * 3 + (m.totalWrong || 0) * 7; }
-            const hist = (typeof history !== 'undefined' && history && history[currentUser]) ? history[currentUser].length : 0;
+            const hist = (typeof history !== 'undefined' && history && history[currentUser]) ? getCurrentHistory().length : 0;
             const key = h + '|' + hist + '|' + r.length;
             if(el._zehnKey !== key || el._zehnZ === undefined){ el._zehnKey = key; el._zehnZ = (window.reifeVonZehn ? reifeVonZehn() : null); }
             const z = el._zehnZ;
@@ -66440,7 +66555,7 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
         const st = e.target.closest('.apf-st');
         if(st){
             const name = st.dataset.lek || '';
-            if(st.dataset.voll){ tu(() => { if(window.qslAlbumOeffnen) qslAlbumOeffnen(); }); }
+            if(st.dataset.voll){ tu(() => pfadFertigWahl(name)); }
             else if(name){ tu(() => { if(window.lektionFragenLernen) lektionFragenLernen(name); }); }
             return;
         }
@@ -66917,7 +67032,7 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
         if(st){
             const name = st.dataset.lek || '', voll = !!st.dataset.voll;
             werkBlattZu(true);
-            if(voll) tu(() => { if(window.qslAlbumOeffnen) qslAlbumOeffnen(); });
+            if(voll) tu(() => pfadFertigWahl(name));
             else if(name) tu(() => { if(window.lektionFragenLernen) lektionFragenLernen(name); });
             return;
         }
@@ -67950,8 +68065,8 @@ window._muendlich = { QUER, REGEL, zustand: () => mnp, buchstabiert, sprechText,
             tu(() => { masteryData = {}; errorList = []; difficultQuestions = {}; diagnoseDaten = {}; uebungsTage = {}; });
             sch('amateurfunk_mastery_' + u, {}); sch('amateurfunk_errors_' + u, []); sch('amateurfunk_difficult_' + u, {});
             sch('amateurfunk_mastery', {}); sch('amateurfunk_errors', []); sch('amateurfunk_difficult', {});
-            sch('amateurfunk_diagnose_' + u, {}); sch('amateurfunk_uebungszeit_' + u, {});
-            sch('amateurfunk_tagesfragen_' + u, {}); sch('amateurfunk_xp_' + u, '0');
+            sch('amateurfunk_diagnose_' + u, {}); sch('amateurfunk_uebungszeit_' + u, {}); ['e', 'ne', 'na', 'ea', 'a'].forEach(z => sch('amateurfunk_uebungszeit_' + u + '@' + z, {}));
+            sch('amateurfunk_tagesfragen_' + u, {}); sch('amateurfunk_xp_' + u, '0'); ['e', 'ne', 'na', 'ea', 'a'].forEach(z => sch('amateurfunk_xp_' + u + '@' + z, '0'));
             tu(() => {
                 if(typeof history === 'object' && history) history[u] = [];
                 const roh = localStorage.getItem('examHistory');

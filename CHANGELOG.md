@@ -17,6 +17,103 @@ Stand 529 · 23.11.2026
 
 Nächste App-Fassung für den Play Store (Produktion). Enthält alle Stände seit 1.305.0 (Stand 446 bis 483): u. a. „Bist du bereit?“ mit „X von 10 Prüfungen bestanden“ und Punkten je Teil, Verlauf mit richtig beantworteten Fragen, Vorlesen in Polar wie in Arktis, Vorlesen-Knopf in Hell lesbar, Gruppenraum-Knöpfe am PC lesbar, Auto-Weiter wartet auf Maja (mit Zeitlimit), Majas Nachaufnahmen Klasse N, bessere Kontraste in Polar, Reiter „Leistung“, kleinere Lücke über dem Fußtext, Funk-Effekt nach der Frage in der App, Maja liest jede Antwort mit der richtigen Aufnahme, kein leerer Kasten mehr in der Knopfzeile, Formelblatt-X in Polar ohne Viereck, Startbild auch im Stil Sachlich mit Maja im Weltraum, richtig/falsch in Polar deckend grün/rot, Lupe neben kleinen Fragebildern, Fragebild beim Vorlesen auch in der App groß mit Sekundenzähler.
 
+## Stand 567 (27.11.2026)
+
+### Behoben
+- Bei den Display-Fragen (BE207-209, NE209, NF101-106, NG302) blieb das Bild bei manchen Nutzern leer (weisses Feld). Die SVG dieser Bilder lädt ohne Fehler, wird aber nicht gezeichnet, deshalb griff der Ausweich-Versuch mit der PNG nie. Jetzt wird für diese elf Fragen zuerst die PNG geladen.
+
+## Stand 566 (25.11.2026)
+
+### Neu
+- "Hier ist ein Tipp für dich." mit Dietmars eigener Aufnahme (maja_hier_ist_ein_tipp.mp3). Bei den Tipps, die Dietmar selbst aufgenommen hat (QTH, YL/XYL, QRZ), spricht Maja zuerst diesen Anfang und dann seine Aufnahme des Tipps.
+
+## Stand 565 (25.11.2026)
+
+### Behoben
+- Kam der QTH-Tipp nach einem Begrüßungssatz ("Maja meldet sich zum Dienst! | QTH ..."), wurde DN9REH vor dem Abgleich mit den Aufnahmen in "Delta November neun ..." umgeschrieben, und die Aufnahme wurde nicht gefunden (Computerstimme, oder gar nichts). Die Umformungen (Maja-Name, Rufzeichen buchstabieren) laufen jetzt je Teil und lassen aufgenommene Teile unverändert.
+
+## Stand 564 (25.11.2026)
+
+### Geändert
+- QRZ-Tipp: neue Aufnahme von Dietmar (maja_tipp_qrz.mp3 ersetzt).
+
+## Stand 563 (25.11.2026)
+
+### Neu
+- Maja-Frage "Weißt du, was mein QTH ist? Tipp mich an!" mit Dietmars eigener Aufnahme (maja_frage_qth.mp3).
+
+## Stand 562 (25.11.2026)
+
+### Behoben
+- Der QTH-Tipp mit Rufzeichen kam nicht mehr (Stand 557 hatte ihn auf einen kurzen Anstoß gekürzt). Er ist wieder der volle Tipp und wird mit Dietmars Aufnahme gesprochen, dieselbe wie unter "Erklär mir was". Der erste Tipp nach dem Start ist wieder dieser.
+
+## Stand 561 (25.11.2026)
+
+### Neu
+- Tipp zu QRZ? mit Dietmars eigener Aufnahme (maja_tipp_qrz.mp3).
+
+## Stand 560 (25.11.2026)
+
+### Neu
+- Tipp zu YL/XYL mit Dietmars eigener Aufnahme (maja_tipp_yl_xyl.mp3). Gibt es einen Tipp als eigene Aufnahme ohne "Hier ist ein Tipp für dich.", spricht Maja diese, sonst die Fassung mit dem Anfang.
+
+## Stand 559 (25.11.2026)
+
+### Behoben
+- Bei "Noch ein Tipp" (und beim Tipp nach der Runde) sprach für fünf Tipps (CQ, YL/XYL, QRZ, QRM/QRN, DX) eine fremde Computerstimme, weil der Satz ohne "Hier ist ein Tipp für dich." gesprochen wurde und nur die Fassung mit diesem Anfang als Maja-Aufnahme vorliegt. Jetzt sagt Maja immer "Hier ist ein Tipp für dich." davor; alle Tipps kommen aus den Aufnahmen.
+- Funk-ABC-Wort beim Auftritt: Der Satz "Das Wort des Tages: ..." gab es für kein Wort als Aufnahme. Maja spricht jetzt die aufgenommene Frage zum Wort ("Weißt du, was ... ist? Tipp mich an!"). Der erste Tipp nach dem Start ist wieder der QTH-Tipp.
+
+## Stand 558 (25.11.2026)
+
+### Behoben
+- Majas Begrüßung "Huhu!" und "Na, du?" gab es nicht als Aufnahme; eine fremde Computerstimme sprach sie kurz vor Majas Satz. Beide sind aus der Begrüßung genommen, es bleiben die drei aufgenommenen.
+
+## Stand 557 (25.11.2026)
+
+### Geändert
+- Majas Tipp zu QTH war doppelt (eigener Text, andere Stimme). Er ist jetzt nur noch der Anstoß "Weißt du, was mein QTH ist? Tipp mich an!" (schon als Maja-Aufnahme im Paket); die Erklärung mit DN9REH kommt nur noch unter "Erklär mir was" aus Dietmars Aufnahme.
+
+## Stand 556 (25.11.2026)
+
+### Neu
+- Funki/Maja "QTH" mit Dietmars eigener Aufnahme: Der Satz mit DN9REH, Ebelsbach, JN59IX und B37 kommt jetzt aus dem Maja-Paket (maja_qth_dn9reh.mp3) statt aus der Computerstimme.
+
+## Stand 555 (25.11.2026)
+
+### Geändert
+- Erklärung der Diodenaufgaben EC509 bis EC512 ("Bei welcher Antwort ist die Diode leitend?"): Vorgehen in drei Schritten (Anode finden, Anode minus Kathode rechnen, leitend ab etwa +0,7 V) und jedes Bild einzeln durchgerechnet. Anlass: Rückmeldung eines Nutzers zu EC511.
+
+## Stand 554 (25.11.2026)
+
+### Neu
+- Verlauf und Übungszeit sind je Klasse getrennt. Wer auf Klasse E wechselt, fängt dort bei 0 an: eigene Runden, eigene Probeprüfungen, eigene Übungszeit. Neue Verlaufseinträge tragen die Klasse; bisherige Einträge zählen zu Klasse N. Löschen (einzeln, Auswahl, alles) betrifft nur die gewählte Klasse. Die Übungszeit der anderen Klassen liegt nur auf dem Gerät, wie die XP.
+
+## Stand 553 (25.11.2026)
+
+### Neu
+- App-Blatt "Neue Runde": Hat die Klasse mehrere Technikteile (zum Beispiel Direkteinstieg E), gibt es bei Prüfungsteile zusätzlich "Technik N" und "Technik E" (bei Aufstieg auch "Technik A"). Stand 550 hatte das nur in der klassischen Auswahlliste.
+
+## Stand 552 (25.11.2026)
+
+### Geändert
+- Maja/Funki: Bei "Weißt du, was mein QTH ist?" (Anzeige, Sprachausgabe, Tipp und Quizfrage) steht jetzt das Rufzeichen DN9REH dabei: "Hier ist DN9REH, mein QTH ist Ebelsbach in JN59IX, B37".
+
+## Stand 551 (25.11.2026)
+
+### Geändert
+- Punkte (XP) und Stufe sind jetzt je Prüfungsziel getrennt: Klasse N behält ihre bisherigen Punkte, jede andere Klasse (E, N → E, N → A, E → A) fängt bei 0 an und zählt für sich. Zurücksetzen löscht alle. Hinweis eines Nutzers.
+- Fehler waren schon je Prüfungsziel getrennt (Stand 433). Bei Direkteinstieg E zählen die N-Fragen bewusst mit.
+
+## Stand 550 (25.11.2026)
+
+### Neu
+- Teil-Auswahl beim Üben: Hat die gewählte Klasse mehr als einen Technikteil (z. B. N + E), gibt es zusätzlich "Technik N", "Technik E" (und "Technik A"). Der Eintrag "Technik (alle Teile)" bleibt. Hinweis eines Nutzers.
+
+## Stand 549 (23.11.2026)
+
+### Neu
+- Lernpfad: Tippt man auf ein fertiges Kapitel, kommt eine Auswahl "Kapitel nochmal üben" oder "QSL-Karte ansehen". "Kapitel nochmal üben" startet eine Runde mit allen Fragen des Kapitels (auch den schon gelernten). Vorher öffnete sich nur das QSL-Album, und ein Teilnehmer fand keinen Weg, ein einzelnes Kapitel nochmal zu üben.
+
 ## Stand 548 (23.11.2026)
 
 ### Geändert
