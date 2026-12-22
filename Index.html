@@ -8859,6 +8859,37 @@ html.android-app body.runde-laeuft #questionContainer .q-knopfleiste #questionVe
   }
   if (document.readyState === "complete") start(); else window.addEventListener("load", start);
 })();
+(function () {
+  var halte = [], zuletzt = "";
+  function bildSofort(q) {
+    try {
+      var l = q.querySelectorAll('.q-image img[loading="lazy"]');
+      for (var i = 0; i < l.length && i < 4; i++) l[i].loading = "eager";
+    } catch (e) {}
+  }
+  function naechsteVorladen() {
+    try {
+      if (typeof currentQuestions === "undefined" || !currentQuestions || typeof currentIndex !== "number") return;
+      var q = currentQuestions[currentIndex + 1];
+      if (!q || !q.id || q.id === zuletzt) return;
+      zuletzt = q.id;
+      var h = "";
+      try { h += getSvgHtml(q.id) || ""; } catch (e) {}
+      try { (q.options || []).forEach(function (o, i) { h += renderOptionImage(o, "ABCD".charAt(i)) || ""; }); } catch (e) {}
+      var rx = /<img[^>]*?\ssrc="([^"]+)"/g, m, n = 0;
+      while ((m = rx.exec(h)) && n < 6) { var b = new Image(); b.src = m[1]; halte.push(b); n++; }
+      while (halte.length > 16) halte.shift();
+    } catch (e) {}
+  }
+  function start() {
+    try {
+      var q = document.getElementById("questionContainer");
+      if (!q || !window.MutationObserver) return;
+      new MutationObserver(function () { bildSofort(q); naechsteVorladen(); }).observe(q, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+  if (document.readyState === "complete") start(); else window.addEventListener("load", start);
+})();
 </script>
 <script>
 const KLASSEN = [ {
@@ -21827,7 +21858,7 @@ let updateTestGesehen = "";
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pcStart); else setTimeout(pcStart, 0);
 })();
 
-const TRAINER_STAND={nr:580,datum:"22.12.2026"
+const TRAINER_STAND={nr:581,datum:"22.12.2026"
 };
 
 function standText(n) {
@@ -32151,7 +32182,7 @@ function bildrateHoechste() {
 function bildrateAnwenden() {
   if (!bildrateKann()) return;
   try {
-    const w = energieLies("afu_bildrate", "hoch");
+    const w = energieLies("afu_bildrate", "60");
     AndroidApp.bildrate(w === "auto" ? 0 : w === "hoch" ? bildrateHoechste() : 60);
   } catch (e) {}
 }
@@ -32195,7 +32226,7 @@ function einstEnergieFuellen() {
     return '<div style="margin-bottom:0.5rem; font-size:0.85rem; line-height:1.5;"><i class="fas ' + (an ? "fa-pause-circle" : "fa-play-circle") + '" style="color:' + (an ? "#e0a040" : "#1fc46f") + '; margin-right:6px;"></i>' + (an ? "Ruhiger Modus ist gerade <b>an</b> – Maja steht still, " + grund + "." : "Ruhiger Modus ist gerade <b>aus</b> – Maja bewegt sich.") + "</div>";
   };
   const stand = app ? '<div style="margin-bottom:0.6rem; font-size:0.85rem; line-height:1.5;"><i class="fas ' + (spar ? "fa-battery-quarter" : "fa-battery-full") + '" style="color:' + (spar ? "#e0a040" : "#1fc46f") + '; margin-right:6px;"></i>' + (spar ? "Energiesparmodus ist <b>an</b> – der Trainer läuft gerade im ruhigen Modus." : "Energiesparmodus ist <b>aus</b>.") + "</div>" : '<div style="font-size:0.8rem; color:var(--muted); margin-bottom:0.6rem;">Im Browser kann der Trainer den Energiesparmodus nicht erkennen; diese Automatik wirkt in der Android-App.</div>';
-  ziel.innerHTML = '<div class="nur-app" style="display:' + (energieHandy() ? "block" : "none") + ';">' + einstKasten("Energiesparmodus des Handys", "Android lässt keine App den Sparmodus abschalten. Der Trainer kann ihn aber erkennen und sich darauf einstellen.", stand + '<div style="font-size:0.8rem; margin:0.2rem 0 0.3rem;">Im Sparmodus automatisch ruhiger Modus</div>' + seg("energieAutoSeg", "afu_energie_auto", "an", [ [ "an", "An" ], [ "aus", "Aus" ] ]) + '<div style="font-size:0.8rem; margin:0.6rem 0 0.3rem;">Hinweis beim Start, wenn der Sparmodus an ist</div>' + seg("energieHinweisSeg", "afu_energie_hinweis", "an", [ [ "an", "An" ], [ "aus", "Aus" ] ]) + (app ? '<button type="button" class="app-probe" style="margin-top:0.6rem;" onclick="try{AndroidApp.akkuEinstellungen()}catch(e){}"><i class="fas fa-battery-half"></i> Akku-Einstellungen des Handys öffnen</button>' : "")) + (bildrateKann() ? einstKasten("Bildwiederholrate", "Viele Handys schalten ständig zwischen 60 und 120 Bildern je Sekunde um. Bei manchen sieht man das als kurzes Blinken in festem Abstand. Mit einer festen Rate schaltet das Handy im Trainer nicht mehr um. 60 Hz schont ältere Handys und den Akku. Gilt nur für diese App.", seg("energieBildrateSeg", "afu_bildrate", bildrateHoechste() > 60 ? "hoch" : "60", (bildrateHoechste() > 60 ? [ [ "hoch", "Fest " + bildrateHoechste() + " Hz" ] ] : []).concat([ [ "60", "Fest 60 Hz" ], [ "auto", "Handy entscheidet" ] ]))) : "") + "</div>" + einstKasten("Animationen aus (Ruhiger Modus)", "Ohne Maja-Animationen, funkelnde Sterne, Wellen und Übergänge – nur Standbilder. Spart Akku, ruckelt nicht und hilft bei der Fehlersuche (flackert es mit „Immer an“ nicht mehr, liegt es an einer Animation). Neue Handys dürfen ruhig alles zeigen: „Immer aus“ lässt alle Animationen laufen. „Automatisch“ folgt am Handy dem Sparmodus und der Einstellung „Bewegung reduzieren“; am PC heißt Automatisch: aus.", ruhigStand() + seg("energieRuhigSeg", "afu_ruhig", "auto", [ [ "auto", "Automatisch" ], [ "an", "Immer an" ], [ "aus", "Immer aus" ] ])) + einstKasten("Zwischenspeicher", "Bei jedem neuen Stand des Trainers wird der Zwischenspeicher von selbst geleert (seit Stand 378). Hängt trotzdem etwas oder wird etwas veraltet angezeigt, hilft dieser Knopf. Verlauf, Lernfortschritt und Lernstand bleiben dabei erhalten.", '<button type="button" class="app-probe" onclick="clearCacheAndReload()"><i class="fas fa-broom"></i> Cache leeren</button>');
+  ziel.innerHTML = '<div class="nur-app" style="display:' + (energieHandy() ? "block" : "none") + ';">' + einstKasten("Energiesparmodus des Handys", "Android lässt keine App den Sparmodus abschalten. Der Trainer kann ihn aber erkennen und sich darauf einstellen.", stand + '<div style="font-size:0.8rem; margin:0.2rem 0 0.3rem;">Im Sparmodus automatisch ruhiger Modus</div>' + seg("energieAutoSeg", "afu_energie_auto", "an", [ [ "an", "An" ], [ "aus", "Aus" ] ]) + '<div style="font-size:0.8rem; margin:0.6rem 0 0.3rem;">Hinweis beim Start, wenn der Sparmodus an ist</div>' + seg("energieHinweisSeg", "afu_energie_hinweis", "an", [ [ "an", "An" ], [ "aus", "Aus" ] ]) + (app ? '<button type="button" class="app-probe" style="margin-top:0.6rem;" onclick="try{AndroidApp.akkuEinstellungen()}catch(e){}"><i class="fas fa-battery-half"></i> Akku-Einstellungen des Handys öffnen</button>' : "")) + (bildrateKann() ? einstKasten("Bildwiederholrate", "Viele Handys schalten ständig zwischen 60 und 120 Bildern je Sekunde um. Bei manchen sieht man das als kurzes Blinken in festem Abstand. Mit einer festen Rate schaltet das Handy im Trainer nicht mehr um. 60 Hz schont ältere Handys und den Akku. Gilt nur für diese App.", seg("energieBildrateSeg", "afu_bildrate", "60", (bildrateHoechste() > 60 ? [ [ "hoch", "Fest " + bildrateHoechste() + " Hz" ] ] : []).concat([ [ "60", "Fest 60 Hz" ], [ "auto", "Handy entscheidet" ] ]))) : "") + "</div>" + einstKasten("Animationen aus (Ruhiger Modus)", "Ohne Maja-Animationen, funkelnde Sterne, Wellen und Übergänge – nur Standbilder. Spart Akku, ruckelt nicht und hilft bei der Fehlersuche (flackert es mit „Immer an“ nicht mehr, liegt es an einer Animation). Neue Handys dürfen ruhig alles zeigen: „Immer aus“ lässt alle Animationen laufen. „Automatisch“ folgt am Handy dem Sparmodus und der Einstellung „Bewegung reduzieren“; am PC heißt Automatisch: aus.", ruhigStand() + seg("energieRuhigSeg", "afu_ruhig", "auto", [ [ "auto", "Automatisch" ], [ "an", "Immer an" ], [ "aus", "Immer aus" ] ])) + einstKasten("Zwischenspeicher", "Bei jedem neuen Stand des Trainers wird der Zwischenspeicher von selbst geleert (seit Stand 378). Hängt trotzdem etwas oder wird etwas veraltet angezeigt, hilft dieser Knopf. Verlauf, Lernfortschritt und Lernstand bleiben dabei erhalten.", '<button type="button" class="app-probe" onclick="clearCacheAndReload()"><i class="fas fa-broom"></i> Cache leeren</button>');
 }
 
 window.einstEnergieFuellen = einstEnergieFuellen;
@@ -60445,6 +60476,7 @@ html:not(.android-app) body:not(.beamer) .filter-bar .btn, html:not(.android-app
       for (const m of liste) {
         const t = m.target;
         if (t && t.closest && t.closest("#appHilfen")) continue;
+        tu(dockKnopfNachziehen);
         hilfenPlanen();
         return;
       }

@@ -100,11 +100,14 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle zustand) {
         super.onCreate(zustand);
         getWindow().setStatusBarColor(Color.parseColor("#0F2745"));
-        // Bildwiederholrate (12.11.2026): gemerkte Wahl gleich beim Start. Vorgabe: fest die hoechste Rate (999 = die naechstliegende, also die hoechste) - das Umschalten
+        // Bildwiederholrate (12.11.2026): gemerkte Wahl gleich beim Start. Vorgabe war bis 22.12.2026 die hoechste Rate (999 = die naechstliegende, also die hoechste) - das Umschalten
         // des Handys zwischen 60 und 120 Hz war als Blinken zu sehen. Siehe AppSteuerung.bildrate.
         // Dietmar: "Wenn das Handy auf 120 Hertz laeuft, kann die App auch gerne auf 120 Hz laufen. Sie darf aber
         // nicht staendig umspringen auf 60 und 120."
-        try { bildrateSetzen(getSharedPreferences("trainer", MODE_PRIVATE).getInt("bildrate", 999)); } catch (Throwable e) { }
+        // 22.12.2026: Vorgabe ist jetzt fest 60 Hz statt der hoechsten Rate. Mit der hoechsten Rate faellt das Handy in Ruhe
+        // trotzdem auf 60 Hz zurueck und springt bei der naechsten Bewegung wieder hoch - das Umschalten bleibt sichtbar.
+        // Bei 60 Hz gibt es keine niedrigere Stufe, auf die es wechseln koennte. Fest 120 Hz bleibt in den Einstellungen waehlbar.
+        try { bildrateSetzen(getSharedPreferences("trainer", MODE_PRIVATE).getInt("bildrate", 60)); } catch (Throwable e) { }
         // Navigationsleiste unten (25.10.2026, Dietmar: "die bleibt weiss im dunklen
         // Modus sieht ziemlich bloed aus"): im gleichen Dunkelblau wie der Kopf,
         // mit hellen Symbolen. Ohne das malt Android sie hell.

@@ -13,15 +13,24 @@ unten auf der Startseite und unter Mehr, am PC als „Stand 2.037“ neben der V
 
 ## [1.307.0]
 
-Stand 580 · 22.12.2026
+Stand 581 · 22.12.2026
 
-App-Fassung mit der 4. Auflage des Fragenkatalogs (gilt für Prüfungen ab 01.04.2027). Enthält alle Stände seit 1.306.0 (Stand 530 bis 580): u. a. beide Auflagen mit Umschaltung nach Prüfungstermin, Majas neue Aufnahmen und die geänderten Zeichnungen der 4. Auflage, Formelblatt Seite 23, Vorschlag „Geänderte Fragen merken“, Merkliste mit Auswählen und gesammeltem Entfernen, Funk-ABC-Thema „4. Auflage“. Behoben: Die App stürzte ab, wenn Android ihren Dienst im Hintergrund neu startete; der Dienst endet in diesem Fall jetzt still und startet beim nächsten Öffnen der App wieder.
+App-Fassung mit der 4. Auflage des Fragenkatalogs (gilt für Prüfungen ab 01.04.2027). Enthält alle Stände seit 1.306.0 (Stand 530 bis 581): u. a. beide Auflagen mit Umschaltung nach Prüfungstermin, Majas neue Aufnahmen und die geänderten Zeichnungen der 4. Auflage, Formelblatt Seite 23, Vorschlag „Geänderte Fragen merken“, Merkliste mit Auswählen und gesammeltem Entfernen, Funk-ABC-Thema „4. Auflage“. Behoben: Die App stürzte ab, wenn Android ihren Dienst im Hintergrund neu startete; der Dienst endet in diesem Fall jetzt still und startet beim nächsten Öffnen der App wieder. Außerdem springt der Inhalt beim Fragewechsel und beim Antippen einer Antwort nicht mehr, Fragebilder rücken nicht mehr nach, und die Vorgabe für die Bildwiederholrate ist fest 60 Hz.
 
 ## [1.306.0]
 
 Stand 529 · 23.11.2026
 
 Nächste App-Fassung für den Play Store (Produktion). Enthält alle Stände seit 1.305.0 (Stand 446 bis 483): u. a. „Bist du bereit?“ mit „X von 10 Prüfungen bestanden“ und Punkten je Teil, Verlauf mit richtig beantworteten Fragen, Vorlesen in Polar wie in Arktis, Vorlesen-Knopf in Hell lesbar, Gruppenraum-Knöpfe am PC lesbar, Auto-Weiter wartet auf Maja (mit Zeitlimit), Majas Nachaufnahmen Klasse N, bessere Kontraste in Polar, Reiter „Leistung“, kleinere Lücke über dem Fußtext, Funk-Effekt nach der Frage in der App, Maja liest jede Antwort mit der richtigen Aufnahme, kein leerer Kasten mehr in der Knopfzeile, Formelblatt-X in Polar ohne Viereck, Startbild auch im Stil Sachlich mit Maja im Weltraum, richtig/falsch in Polar deckend grün/rot, Lupe neben kleinen Fragebildern, Fragebild beim Vorlesen auch in der App groß mit Sekundenzähler.
+
+## Stand 581 (22.12.2026)
+
+### Behoben
+- Handy-App: Beim Wechsel zur nächsten Frage rutschte der Inhalt unter der Kopfzeile ein Bild nach dem Erscheinen um eine Zeile (32 bis 34 Pixel) nach unten. Der Knopf „Leisten unten ausblenden“ wurde erst nachträglich in die Kopfzeile gesetzt, die Knopfreihe brach dadurch um. Betroffen waren alle Technik- und Betriebsfragen. Derselbe Sprung trat beim Antippen einer Antwort auf, wenn die Frage dabei neu gezeichnet wird. Der Knopf sitzt jetzt schon im ersten Bild. Gemessen über 96 Fragewechsel in den vier Frage-Stilen: vorher 56 Sprünge beim Wechsel und 14 beim Antippen, jetzt keiner.
+- Fragebilder erschienen ein Bild zu spät, der Antwortblock sprang um die Bildhöhe (bis etwa 250 Pixel). Das Fragebild wird jetzt ohne Verzögerung eingesetzt, und die Bilder der nächsten Frage werden vorab geladen.
+
+### Geändert
+- Android-App: Die Vorgabe für die Bildwiederholrate ist jetzt „Fest 60 Hz“ statt der höchsten Rate des Handys. Mit der höchsten Rate fallen viele Handys in Ruhe trotzdem auf 60 Hz zurück und schalten bei der nächsten Bewegung wieder hoch; dieses Umschalten ist auf manchen Displays als Flackern zu sehen. Wer unter Einstellungen, Leistung selbst eine Rate gewählt hat, behält sie. „Fest 120 Hz“ bleibt wählbar.
 
 ## Stand 580 (22.12.2026)
 
