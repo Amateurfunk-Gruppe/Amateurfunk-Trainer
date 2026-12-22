@@ -15,7 +15,7 @@ unten auf der Startseite und unter Mehr, am PC als „Stand 2.037“ neben der V
 
 Stand 580 · 22.12.2026
 
-App-Fassung mit der 4. Auflage des Fragenkatalogs (gilt für Prüfungen ab 01.04.2027). Enthält alle Stände seit 1.306.0 (Stand 530 bis 580): u. a. beide Auflagen mit Umschaltung nach Prüfungstermin, Majas neue Aufnahmen und die geänderten Zeichnungen der 4. Auflage, Formelblatt Seite 23, Vorschlag „Geänderte Fragen merken“, Merkliste mit Auswählen und gesammeltem Entfernen, Funk-ABC-Thema „4. Auflage“.
+App-Fassung mit der 4. Auflage des Fragenkatalogs (gilt für Prüfungen ab 01.04.2027). Enthält alle Stände seit 1.306.0 (Stand 530 bis 580): u. a. beide Auflagen mit Umschaltung nach Prüfungstermin, Majas neue Aufnahmen und die geänderten Zeichnungen der 4. Auflage, Formelblatt Seite 23, Vorschlag „Geänderte Fragen merken“, Merkliste mit Auswählen und gesammeltem Entfernen, Funk-ABC-Thema „4. Auflage“. Behoben: Die App stürzte ab, wenn Android ihren Dienst im Hintergrund neu startete; der Dienst endet in diesem Fall jetzt still und startet beim nächsten Öffnen der App wieder.
 
 ## [1.306.0]
 

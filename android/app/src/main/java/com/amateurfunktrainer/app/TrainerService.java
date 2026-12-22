@@ -43,10 +43,18 @@ public class TrainerService extends Service {
             return START_NOT_STICKY;
         }
         Notification n = anzeige();
-        if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-        } else {
-            startForeground(1, n);
+        // 22.12.2026: Startet Android den Dienst im Hintergrund neu, darf er sich
+        // nicht als Vordergrund-Dienst anmelden und stuerzte hier ab. Dann endet
+        // er still - beim naechsten Oeffnen der App startet er wieder.
+        try {
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            } else {
+                startForeground(1, n);
+            }
+        } catch (RuntimeException e) {
+            stopSelf();
+            return START_NOT_STICKY;
         }
         festhalten();
         NodeStarter.starten(this);
