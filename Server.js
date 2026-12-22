@@ -3613,6 +3613,11 @@ const PAKET_DATEIEN = [
   // jeder Teilnehmer sie einzeln holen.
   '50ohm_index.json',
   'Fragen-E.json', 'Fragen-A.json', 'Fragen-N-Auf-E.json', 'Fragen-E-Auf-A.json', 'Fragen-N-Auf-A.json',
+  // Dieselben sechs Dateien in der Fassung der 4. Auflage, dazu Majas
+  // Ansage. Ohne sie haette der mitgenommene Trainer ab 01.04.2027
+  // keine Fragen.
+  'fragen-4.json', 'Fragen-E-4.json', 'Fragen-A-4.json', 'Fragen-N-Auf-E-4.json', 'Fragen-E-Auf-A-4.json', 'Fragen-N-Auf-A-4.json',
+  'maja_neuigkeit_katalog.mp3',
   'klick-sound.js', 'tts-expand.js', 'hoerbuch.js', 'lame.js',
   // App-Anmutung am Handy: Ohne diese drei fehlt beim "Zum Startbildschirm
   // hinzufuegen" das Symbol, und der Trainer startet mit Browserleiste.
@@ -3763,7 +3768,9 @@ function paketPdfsFinden(){
 // bestehenden Installationen nichts, er faellt nur aus dem Paket.
 // fonts seit dem 22.09.2026: Ohne die Schriften saehe der mitgenommene
 // Trainer anders aus als der geteilte - und holte sie sich sonst nirgends.
-const PAKET_ORDNER = ['svgs', 'sounds', 'fonts'];
+// svgs/4: die geaenderten Zeichnungen der 4. Auflage. Ordner werden
+// hier nicht in die Tiefe durchsucht, deshalb steht er eigens da.
+const PAKET_ORDNER = ['svgs', 'svgs/4', 'sounds', 'fonts'];
 
 // Minimaler ZIP-Schreiber mit Bordmitteln (zlib). Bewusst ohne npm-Paket wie
 // "archiver", damit das Projekt seine drei Abhaengigkeiten behaelt und der
@@ -4077,6 +4084,10 @@ app.get('/api/projekt-paket',(req,res)=>{
 const ABGLEICH_DATEN    = ['fragen.json', 'svg-list.json', 'video_map_embed.js', 'video_lessons.json',
                            'Fragen-E.json', 'Fragen-A.json', 'Fragen-N-Auf-E.json',
                            'Fragen-E-Auf-A.json', 'Fragen-N-Auf-A.json',
+                           // Die Fassungen der 4. Auflage.
+                           'fragen-4.json', 'Fragen-E-4.json', 'Fragen-A-4.json',
+                           'Fragen-N-Auf-E-4.json', 'Fragen-E-Auf-A-4.json',
+                           'Fragen-N-Auf-A-4.json',
                            // Zuordnung Frage -> Kapitel bei 50ohm.de. Reine
                            // Kursdaten wie die Video-Map daneben.
                            '50ohm_map.json',
@@ -5003,6 +5014,16 @@ const PUBLIC_FILES = new Set([
   '/fragen-n-auf-e.json',
   '/fragen-e-auf-a.json',
   '/fragen-n-auf-a.json',
+  // Die Fragen der 4. Auflage (gueltig fuer Pruefungen ab 01.04.2027).
+  // Index.html holt sie, sobald die 4. Auflage eingestellt ist. Ohne
+  // diese Eintraege liefe der Abruf in einen 404 und der Trainer
+  // staende ohne Fragen da.
+  '/fragen-4.json',
+  '/fragen-e-4.json',
+  '/fragen-a-4.json',
+  '/fragen-n-auf-e-4.json',
+  '/fragen-e-auf-a-4.json',
+  '/fragen-n-auf-a-4.json',
   '/svg-list.json',
   '/video_map_embed.js',
   // Inhaltsverzeichnis des Videolehrgangs (Kapitelmarken je Lektion). Wird von
@@ -5040,6 +5061,9 @@ const PUBLIC_FILES = new Set([
   // Oeffentlich, weil ihn auch der Browser des Angerufenen (am Link, von
   // aussen) hier abholt. Fehlt die Datei, klingelt es mit einem Ersatzton.
   '/klingelton.mp3',
+  // Majas Ansage zur 4. Auflage (Knopf "Maja anhoeren" in der Meldung).
+  // Fehlt die Datei, blendet Index.html den Knopf aus.
+  '/maja_neuigkeit_katalog.mp3',
   '/favicon.ico',
   // Merkzettel fuer den Probelauf des Updaters, angelegt von
   // Update-Test.bat. Die Seite sieht regelmaessig nach, ob es ihn gibt;

@@ -11,11 +11,51 @@ unten auf der Startseite und unter Mehr, am PC als „Stand 2.037“ neben der V
 
 ---
 
+## [1.307.0]
+
+Stand 580 · 22.12.2026
+
+App-Fassung mit der 4. Auflage des Fragenkatalogs (gilt für Prüfungen ab 01.04.2027). Enthält alle Stände seit 1.306.0 (Stand 530 bis 580): u. a. beide Auflagen mit Umschaltung nach Prüfungstermin, Majas neue Aufnahmen und die geänderten Zeichnungen der 4. Auflage, Formelblatt Seite 23, Vorschlag „Geänderte Fragen merken“, Merkliste mit Auswählen und gesammeltem Entfernen, Funk-ABC-Thema „4. Auflage“.
+
 ## [1.306.0]
 
 Stand 529 · 23.11.2026
 
 Nächste App-Fassung für den Play Store (Produktion). Enthält alle Stände seit 1.305.0 (Stand 446 bis 483): u. a. „Bist du bereit?“ mit „X von 10 Prüfungen bestanden“ und Punkten je Teil, Verlauf mit richtig beantworteten Fragen, Vorlesen in Polar wie in Arktis, Vorlesen-Knopf in Hell lesbar, Gruppenraum-Knöpfe am PC lesbar, Auto-Weiter wartet auf Maja (mit Zeitlimit), Majas Nachaufnahmen Klasse N, bessere Kontraste in Polar, Reiter „Leistung“, kleinere Lücke über dem Fußtext, Funk-Effekt nach der Frage in der App, Maja liest jede Antwort mit der richtigen Aufnahme, kein leerer Kasten mehr in der Knopfzeile, Formelblatt-X in Polar ohne Viereck, Startbild auch im Stil Sachlich mit Maja im Weltraum, richtig/falsch in Polar deckend grün/rot, Lupe neben kleinen Fragebildern, Fragebild beim Vorlesen auch in der App groß mit Sekundenzähler.
+
+## Stand 580 (22.12.2026)
+
+### Hinzugefügt
+- Funk-ABC: neues Thema „4. Auflage“. Maja erklärt, ab wann die 4. Auflage gilt, wie viele Fragen neu, weggefallen und geändert sind und dass der Trainer passend zum Prüfungstermin umstellt. Darunter führt ein Knopf zur Seite mit allen Änderungen. Gesprochen mit sechs neuen Aufnahmen von Maja (sounds/maja-grok, maja_abc4_1 bis maja_abc4_6).
+
+## Stand 579 (22.12.2026)
+
+### Hinzugefügt
+- Merkliste: Fragen lassen sich auswählen und gesammelt entfernen. Vor jeder Frage steht ein Kästchen, darüber eine Leiste mit „Alle auswählen“, „Ausgewählte entfernen“ und „Alle entfernen“. Entfernt wird erst nach einem zweiten Klick auf „Wirklich entfernen?“. Das Herz an der einzelnen Frage arbeitet wie bisher. In den Suchtreffern ändert sich nichts.
+
+## Stand 578 (22.12.2026)
+
+### Hinzugefügt
+- 4. Auflage: Vorschlag „Geänderte Fragen merken“. Das Fenster zeigt alle neuen und im Wortlaut geänderten Fragen der eigenen Klasse, nach Prüfungsteil geordnet, und setzt sie mit einem Klick auf die Merkliste (Klasse N: 22, N nach E: 41, E nach A: 75, zusammen 138). Ein zweiter Klick nimmt genau diese Fragen wieder herunter, andere gemerkte Fragen bleiben stehen. Zu finden unter Einstellungen, Reiter Allgemein, Fragenkatalog, und im Hinweisfenster zur 4. Auflage. Ist die 3. Auflage geladen, weist das Fenster darauf hin und merkt nichts.
+
+## Stand 577 (22.12.2026)
+
+### Behoben
+- 4. Auflage: Bei 25 Fragen war der Text falsch oder unsauber gesetzt. Beispiele: AA108 („100,5.“ und „1020.“ statt 10^(0,5) W und 10¹ W), NA207 (zwei gleiche Antworten), BE311 und AG125 („bis“ statt „und“), AD402 und AG116 (Formelzeichen ohne Tiefstellung). Alle 1744 Fragen der 4. Auflage sind neu aus den amtlichen Daten erzeugt und Zeichen für Zeichen dagegen geprüft. Tatsächlich geändert ist der Wortlaut bei 127 Fragen (61 Fragetexte, 208 Antworten), nicht bei 135.
+- 4. Auflage: Maja spricht alles, was sich nicht geändert hat, weiter mit den bisherigen Aufnahmen. Die neuen Aufnahmen gelten nur noch für die 324 wirklich geänderten oder neuen Texte. Bisher sprang bei manchen Fragen die Vorlesestimme ein, zum Beispiel bei AB104 und AA108.
+- 4. Auflage: War nur der Fragetext neu aufgenommen, las die Vorlesestimme die Antworten, solange das Sprachpaket noch nicht geladen war (erster Start, neues Gerät). Jetzt wartet das Vorlesen wie in der 3. Auflage, bis die nötigen Teile da sind, und holt zuerst die Liste der neuen Aufnahmen, falls sie noch fehlt. Die Liste wird außerdem gleich nach dem Laden der Fragen geholt.
+- Beim Umschalten der Auflage bleibt Majas Verzeichnis geladen. Bisher wurde es verworfen und neu geholt.
+- Platzwechsel: Hat der andere Platz eine andere Auflage, werden gleich dessen Fragen geladen. Bisher blieben die Fragen des vorigen Platzes bis zum Neustart stehen.
+- PC-Programm, eigener Server und Android-App: Die Fragen der 4. Auflage werden jetzt ausgeliefert. Bisher erschien dort „Fehler beim Laden der Fragen“, sobald die 4. Auflage gewählt war oder der Prüfungstermin nach dem 31.03.2027 lag, weil der mitgelieferte Server die sechs neuen Fragen-Dateien nicht freigab (Server.js). Auch Majas Ansage zur 4. Auflage, das Paket zum Mitnehmen (jetzt mit den Zeichnungen der 4. Auflage) und die Paketlisten für Windows, Linux und Mac kennen die neuen Dateien.
+
+### Hinzugefügt
+- 4. Auflage: geänderte Zeichnungen aus dem amtlichen Katalog, 90 Fragenbilder und die Antwortbilder von 15 Fragen (Ordner svgs/4). Beispiele: AC516, AD204, AD301, AF118, AF420, ED402, EF307, NE205. Alle anderen Bilder sind inhaltlich gleich geblieben und bleiben, wie sie sind. EB203 hat in der 4. Auflage kein Bild.
+- 4. Auflage: Formelsammlung mit der Kabeldämpfungstabelle (Seite 23). Bei AG321 bis AG324 und EG317 bis EG320 führt der Formelknopf dorthin.
+
+### Geändert
+- 4. Auflage: Erklärungen an die geänderten Zeichnungen angepasst (19 Fragen, zum Beispiel XO statt CO, TCXO, 3. ZF, „Verstärkung“ statt „Leistung“). Bei AD204 ist die Erklärung in der 4. Auflage ausgeblendet; bei AD408 und AD508 entfällt die Bildbeschreibung.
+- Info-Fenster und gedruckter Prüfungsbogen nennen den Stand der geladenen Auflage (März 2024 oder Dezember 2026). EB203 wird in der 4. Auflage ohne Bild gedruckt.
+- Meldung und Einstellungen nennen 127 statt 135 geänderte Fragen. Majas Ansage zur 4. Auflage nennt keine Zahlen mehr.
 
 ## Stand 576 (21.12.2026)
 
