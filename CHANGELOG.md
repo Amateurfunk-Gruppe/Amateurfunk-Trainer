@@ -11,6 +11,12 @@ unten auf der Startseite und unter Mehr, am PC als „Stand 2.037“ neben der V
 
 ---
 
+## [1.307.1]
+
+Stand 581 · 22.12.2026
+
+Neu gebaute App-Fassung für den Play Store. Inhalt wie 1.307.0, geändert hat sich nur die Versionsnummer.
+
 ## [1.307.0]
 
 Stand 581 · 22.12.2026
