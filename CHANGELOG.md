@@ -13,7 +13,7 @@ unten auf der Startseite und unter Mehr, am PC als „Stand 2.037“ neben der V
 
 ## [1.307.1]
 
-Stand 581 · 22.12.2026
+Stand 582 · 27.12.2026
 
 Neu gebaute App-Fassung für den Play Store. Inhalt wie 1.307.0, geändert hat sich nur die Versionsnummer.
 
@@ -28,6 +28,11 @@ App-Fassung mit der 4. Auflage des Fragenkatalogs (gilt für Prüfungen ab 01.04
 Stand 529 · 23.11.2026
 
 Nächste App-Fassung für den Play Store (Produktion). Enthält alle Stände seit 1.305.0 (Stand 446 bis 483): u. a. „Bist du bereit?“ mit „X von 10 Prüfungen bestanden“ und Punkten je Teil, Verlauf mit richtig beantworteten Fragen, Vorlesen in Polar wie in Arktis, Vorlesen-Knopf in Hell lesbar, Gruppenraum-Knöpfe am PC lesbar, Auto-Weiter wartet auf Maja (mit Zeitlimit), Majas Nachaufnahmen Klasse N, bessere Kontraste in Polar, Reiter „Leistung“, kleinere Lücke über dem Fußtext, Funk-Effekt nach der Frage in der App, Maja liest jede Antwort mit der richtigen Aufnahme, kein leerer Kasten mehr in der Knopfzeile, Formelblatt-X in Polar ohne Viereck, Startbild auch im Stil Sachlich mit Maja im Weltraum, richtig/falsch in Polar deckend grün/rot, Lupe neben kleinen Fragebildern, Fragebild beim Vorlesen auch in der App groß mit Sekundenzähler.
+
+## Stand 582 (27.12.2026)
+
+### Behoben
+- PC-App im Stil Verspielt: Die Schneeflocke, mit der sich Maja einfrieren lässt, lag auf der Begrüßung. Sie hing unten links an Maja, und je nach Fenstergröße rückte „Guten Abend, Name“ von unten in genau diese Ecke. Bei 1920, 1536, 1440 und 1366 Pixel Fensterbreite stand sie auf dem Namen, bei kurzen wie bei langen Namen. Die Schneeflocke sitzt jetzt links neben Majas Arm. Gemessen bei 13 Fenstergrößen von 1100 × 600 bis 2560 × 1300 mit dem längsten möglichen Namen (20 Zeichen, zwei Zeilen): überall frei, kleinster Abstand zur Begrüßung 24 Pixel. Handy-App, schmale PC-App (unter 1100 Pixel Breite) und klassische Ansicht sind unverändert.
 
 ## Stand 581 (22.12.2026)
 
